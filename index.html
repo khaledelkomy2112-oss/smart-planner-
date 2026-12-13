@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>مفكرتي الذكية</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.25rem; }
+    header p { margin: 0; font-size: 0.85rem; opacity: 0.9; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 16px 4px;
+    }
+    .stat {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat strong { display: block; font-size: 1.2rem; color: var(--primary); }
+    .stat span { font-size: 0.78rem; color: var(--muted); }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 16px 8px;
+      overflow-x: auto;
+    }
+    .tab {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container { padding: 8px 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card.overdue { border-right: 4px solid var(--danger); }
+    .card.today { border-right: 4px solid var(--warning); }
+    .card.upcoming { border-right: 4px solid var(--primary); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge.bill { background: #fef3c7; color: #92400e; }
+    .badge.work { background: #dbeafe; color: #1e40af; }
+    .badge.appt { background: #dcfce7; color: #166534; }
+    .title { font-size: 1rem; font-weight: 700; margin: 6px 0 4px; }
+    .meta { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-done { background: var(--success); color: #fff; flex: 1; }
+    .btn-del { background: #fee2e2; color: var(--danger); }
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35);
+      cursor: pointer;
+      z-index: 20;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 30;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 24px;
+    }
+    .modal h2 { margin: 0 0 14px; font-size: 1.1rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>مفكرتي الذكية</h1>
+    <p>مواعيدك • اهتمامات العمل اليومية • فواتيرك المتكررة</p>
+  </header>
+
+  <div class="summary">
+    <div class="stat"><strong id="countAll">0</strong><span>الكل</span></div>
+    <div class="stat"><strong id="countToday">0</strong><span>اليوم / متأخر</span></div>
+    <div class="stat"><strong id="billsTotal">0</strong><span>فواتير قادمة</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
+    <button class="tab" data-filter="appt" onclick="setFilter('appt', this)">المواعيد</button>
+    <button class="tab" data-filter="work" onclick="setFilter('work', this)">اهتمامات العمل</button>
+    <button class="tab" data-filter="bill" onclick="setFilter('bill', this)">الفواتير</button>
+  </div>
+
+  <div class="container" id="listContainer"></div>
+
+  <button class="fab" onclick="openModal()">+ إضافة جديد</button>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2>إضافة موعد / مهمة عمل / فاتورة</h2>
+      <div class="field">
+        <label>النوع</label>
+        <select id="itemType" onchange="toggleAmountField()">
+          <option value="appt">موعد</option>
+          <option value="work">اهتمامات يومية في العمل</option>
+          <option value="bill">فاتورة</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>العنوان / البيان</label>
+        <input type="text" id="itemTitle" placeholder="مثال: فاتورة الكهرباء / اجتماع عميل / مراجعة حسابات" />
+      </div>
+      <div class="field" id="amountField" style="display:none;">
+        <label>قيمة الفاتورة (اختياري)</label>
+        <input type="number" id="itemAmount" placeholder="0.00" step="0.01" />
+      </div>
+      <div class="field">
+        <label>التاريخ والوقت</label>
+        <input type="datetime-local" id="itemDate" />
+      </div>
+      <div class="field">
+        <label>التكرار</label>
+        <select id="itemRepeat">
+          <option value="none">مرة واحدة (بدون تكرار)</option>
+          <option value="daily">يومي</option>
+          <option value="weekly">أسبوعي</option>
+          <option value="monthly">شهري</option>
+          <option value="yearly">سنوي</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ملاحظات (اختياري)</label>
+        <input type="text" id="itemNotes" placeholder="أي تفاصيل إضافية..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-done" onclick="saveItem()">حفظ</button>
+        <button class="btn btn-del" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'smart_planner_items_v1';
+    let currentFilter = 'all';
+
+    const typeLabels = {
+      appt: 'موعد',
+      work: 'اهتمام عمل',
+      bill: 'فاتورة'
+    };
+
+    const repeatLabels = {
+      none: 'مرة واحدة',
+      daily: 'يومي',
+      weekly: 'أسبوعي',
+      monthly: 'شهري',
+      yearly: 'سنوي'
+    };
+
+    function loadItems() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveItems(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function toggleAmountField() {
+      const type = document.getElementById('itemType').value;
+      document.getElementById('amountField').style.display = type === 'bill' ? 'block' : 'none';
+    }
+
+    function openModal() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      document.getElementById('itemDate').value = now.toISOString().slice(0, 16);
+      document.getElementById('itemTitle').value = '';
+      document.getElementById('itemAmount').value = '';
+      document.getElementById('itemNotes').value = '';
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function saveItem() {
+      const type = document.getElementById('itemType').value;
+      const title = document.getElementById('itemTitle').value.trim();
+      const date = document.getElementById('itemDate').value;
+      const repeat = document.getElementById('itemRepeat').value;
+      const amount = parseFloat(document.getElementById('itemAmount').value) || 0;
+      const notes = document.getElementById('itemNotes').value.trim();
+
+      if (!title || !date) {
+        alert('من فضلك أدخل العنوان والتاريخ');
+        return;
+      }
+
+      const items = loadItems();
+      items.push({
+        id: Date.now().toString(),
+        type,
+        title,
+        date,
+        repeat,
+        amount,
+        notes
+      });
+      saveItems(items);
+      closeModal();
+      render();
+    }
+
+    function getNextDate(dateStr, repeat) {
+      const d = new Date(dateStr);
+      if (repeat === 'daily') d.setDate(d.getDate() + 1);
+      else if (repeat === 'weekly') d.setDate(d.getDate() + 7);
+      else if (repeat === 'monthly') d.setMonth(d.getMonth() + 1);
+      else if (repeat === 'yearly') d.setFullYear(d.getFullYear() + 1);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    function completeItem(id) {
+      let items = loadItems();
+      const idx = items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const item = items[idx];
+      if (item.repeat && item.repeat !== 'none') {
+        item.date = getNextDate(item.date, item.repeat);
+      } else {
+        items.splice(idx, 1);
+      }
+      saveItems(items);
+      render();
+    }
+
+    function deleteItem(id) {
+      const items = loadItems().filter(i => i.id !== id);
+      saveItems(items);
+      render();
+    }
+
+    function formatDateAr(dateStr) {
+      const d = new Date(dateStr);
+      return d.toLocaleString('ar-EG', {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function render() {
+      const items = loadItems().sort((a, b) => new Date(a.date) - new Date(b.date));
+      const now = new Date();
+      const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+
+      document.getElementById('countAll').textContent = items.length;
+      document.getElementById('countToday').textContent = items.filter(i => new Date(i.date) <= endOfToday).length;
+      document.getElementById('billsTotal').textContent = items.filter(i => i.type === 'bill').length;
+
+      const filtered = currentFilter === 'all' ? items : items.filter(i => i.type === currentFilter);
+      const container = document.getElementById('listContainer');
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="empty">لا توجد عناصر في هذا القسم حالياً.<br/>اضغط على <strong>+ إضافة جديد</strong> بالأسفل.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const dt = new Date(item.date);
+        let statusClass = 'upcoming';
+        let statusText = 'قادم';
+        if (dt < now) { statusClass = 'overdue'; statusText = 'متأخر'; }
+        else if (dt <= endOfToday) { statusClass = 'today'; statusText = 'اليوم'; }
+
+        const amountHtml = item.type === 'bill' && item.amount > 0 ? ` • <strong>${item.amount}</strong>` : '';
+        const notesHtml = item.notes ? `<div>ملاحظة: ${item.notes}</div>` : '';
+        const doneLabel = item.repeat !== 'none' ? `✓ تم (تجديد ${repeatLabels[item.repeat]})` : '✓ تم الإنجاز';
+
+        return `
+          <div class="card ${statusClass}">
+            <div class="card-top">
+              <span class="badge ${item.type}">${typeLabels[item.type]} • ${repeatLabels[item.repeat]}</span>
+              <span class="badge">${statusText}</span>
+            </div>
+            <div class="title">${item.title}${amountHtml}</div>
+            <div class="meta">
+              <div>الموعد: ${formatDateAr(item.date)}</div>
+              ${notesHtml}
+            </div>
+            <div class="actions">
+              <button class="btn btn-done" onclick="completeItem('${item.id}')">${doneLabel}</button>
+              <button class="btn btn-del" onclick="deleteItem('${item.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>

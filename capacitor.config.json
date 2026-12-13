@@ -1,0 +1,6 @@
+{
+  "appId": "com.smartplanner.bills",
+  "appName": "مفكرتي الذكية",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

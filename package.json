@@ -1,0 +1,13 @@
+{
+  "name": "smart-bills-planner",
+  "version": "1.0.0",
+  "description": "مفكرتي الذكية للمواعيد واهتمامات العمل والفواتير المتكررة",
+  "scripts": {
+    "build": "mkdir -p www && cp index.html www/index.html"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
