@@ -420,6 +420,7 @@
     }
 
     render();
+    window.scheduleSmartAlert=async function(i,t,b,d){var p=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(p&&p.requestPermissions){var r=await p.requestPermissions();if(r.display!=='granted')return false}else if('Notification'in window){if((await Notification.requestPermission())!=='granted')return false}var w=new Date(d);if(isNaN(w.getTime()))return false;if(p&&p.schedule){await p.schedule({notifications:[{id:Number(i)||Math.floor(Math.random()*99999),title:t||'مفكرتي الذكية',body:b||'لديك تنبيه مجدول',schedule:{at:w,allowWhileIdle:true},sound:'default'}]});return true}setTimeout(function(){if('Notification'in window&&Notification.permission==='granted')new Notification(t||'مفكرتي الذكية',{body:b||''})},Math.max(0,w.getTime()-Date.now()));return true};
   </script>
 </body>
 </html>
