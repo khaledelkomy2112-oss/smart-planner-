@@ -325,6 +325,7 @@
         notes
       });
       saveItems(items);
+      window.scheduleSmartAlert(Date.now(), title, notes, date);
       closeModal();
       render();
     }
